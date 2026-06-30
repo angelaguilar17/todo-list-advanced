@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+    <title>To-Do List Advanced</title>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- ===== HEADER ===== -->
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-logo">
+                    <img src="image/logo.png" alt="Mi Logo">
+                </span>
+                <div class="brand-text">
+                    <h1>To-Do List Advanced</h1>
+                    <p>Your archived tasks</p>
+                </div>
+            </div>
+            <div class="search-wrap">
+                <input
+                    type="search"
+                    id="search-input"
+                    placeholder="Search by title or description"
+                    aria-label="Search tasks"
+                    />
+            </div>
+            <div class="topbar-actions">
+                <button id="add-task-btn" class="btn btn-primary">
+                    + New task
+                </button>
+                <button id="theme-toggle" class="icon-btn" aria-lebel="Change theme" title="Change theme">
+                    <i class="bi bi-sun-fill"></i>
+                </button>
+            </div>
+        </header>
+        <!-- ===== Sidebar: Estadísticas ===== -->
+        <aside class="sidebar" aria-label="Statistics">
+            <div class="stats-card">
+                <p class="stats-eyebrow">Summary</p>
+                <div class="stats-big">
+                    <span id="stat-total" class="stats-number">0</span>
+                    <span class="stats-label">Total tasks</span>
+                </div>
+
+                <div class="stats-row">
+                    <div>
+                        <span id="stat-completed" class="stats-mono">0</span>
+                        <p>completed</p>
+                    </div>
+                    <div>
+                        <span id="stat-pending" class="stats-mono">0</span>
+                        <p>pending</p>
+                    </div>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                    <div id="progress-fill" class="progress-fill" style="width:0%"></div>
+                </div>
+                <p class="progress-label"><span id="stat-rate">0%</span> done</p>
+            </div>
+
+            <div class="stats-card">
+                <p class="stats-eyebrow">By category</p>
+                <ul id="stats-category" class="stats-list"></ul>
+            </div>
+
+            <div class="stats-card">
+                <p class="stats-eyebrow">By priority</p>
+                <ul id="stats-priority" class="stats-list"></ul>
+            </div>
+
+            <button id="export-btn" class="btn btn-ghost btn-block">↓ Exportar a JSON</button>
+        </aside>
+        <!-- ===== MAIN ===== -->
+         <main class="main">
+
+            <div class="toolbar">
+                <div class="field-group">
+                    <label for="filter-category">Category</label>
+                    <select id="filter-category">
+                        <option value="all">All</option>
+                        <option value="work">Work</option>
+                        <option value="study">Study</option>
+                        <option value="personal">Personal</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+            
+
+                <div class="field-group">
+                    <label for="filter-status">Status</label>
+                    <select id="filter-status">
+                        <option value="all">All</option>
+                        <option value="pending">Pending</option>
+                        <option value="in progress">In progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label for="filter-priority">Priority</label>
+                    <select id="filter-priority">
+                        <option value="all">All</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label for="sort-by">Order by</label>
+                    <select id="sort-by">
+                        <option value="date-desc">Next date first</option>
+                        <option value="date-asc">Last date first</option>
+                        <option value="priority">Priority (High first)</option>
+                        <option value="create">Recent</option>
+                        <option value="manual">Manual Order</option>
+                    </select>
+                </div>
+            </div>
+
+            <ul id="task-list" class="task-list"></ul>
+
+            <div id="empty-state" class="empty-state" hidden>
+                <p class="empty-title">Empty</p>
+                <p class="empty-text">Create your first task with "+ New task" to start to archive.</p>
+            </div>
+         </main>
+    </div>
+
+    <!-- ===== MODAL CREAR / EDITAR TAREA ====== -->
+
+    <div id="task-modal" class="modal-overlay" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <h2 id="modal-title">New task</h2>
+
+            <form id="task-form">
+                <input type="hidden" id="task-id"/>
+                <label for="task-title">Title</label>
+                <input type="text" id="task-title" required maxlength="80" placeholder="Example finish optimization model" />
+
+                <label for="task-description">Description</label>
+                <textarea id="task-description" maxlength="280" placeholder="Optional details..."></textarea>
+
+                <div class="form-row">
+                    <div class="field-group">
+                        <label for="task-category">Category</label>
+                        <select id="task-category">
+                            <option value="work">Work</option>
+                            <option value="study">Study</option>
+                            <option value="personal">Personal</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="task-priority">Priority</label>
+                        <select id="task-priority">
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="field-group">
+                        <label for="task-due-date">Limit Date</label>
+                        <input type="date" id="task-due-date" />
+                    </div>
+
+                    <div class="field-group">
+                        <label for="task-status">Status</label>
+                        <select id="task-status">
+                            <option value="pending">Pending</option>
+                            <option value="in progress">In progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-action">
+                    <button type="button" id="cancel-btn" class="btn btn-ghost">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Contenedor para notificaciones internas (toasts) -->
+    <div id="toast" class="toast" hidden></div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
